@@ -1,0 +1,1 @@
+{"name":"ask-demo","private":true,"type":"module","dependencies":{"@inquirer/prompts":"^8.8.0","chalk":"^6.0.1","console-table-printer":"^2.16.1","figlet":"^1.12.0"}}

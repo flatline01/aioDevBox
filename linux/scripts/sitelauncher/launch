@@ -1,0 +1,74 @@
+#!/bin/bash
+clear
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIB="$DIR/.inquirer"
+source $DIR/bundle.sh
+source $DIR/wpsetup.sh
+source $DIR/decorators.sh
+
+##check if running interactive
+
+banner
+echo $sngline
+echo "Testing and validating enviroment:"
+echo " - OS: '$(detect_os)'"
+echo " - NPM $(npm -v)"
+echo " - Node $(node -v)"
+echo $sngline
+
+
+
+echo $hshline
+
+
+
+
+
+#answers="$(node "$LIB/ask.js" < /dev/tty )"
+#eval "$(jq -r 'to_entries[] | select(.value|type!="array") | "ANSWER_\(.key)=\(.value|@sh)"' <<<"$answers")"
+
+declare -A answers
+
+while IFS='=' read -r key val; do
+  answers["$key"]="$val"
+done < <(
+  node "$LIB/ask.js" < /dev/tty | jq -r 'to_entries[] | "\(.key)=\(.value)"'
+)
+
+ 
+
+echo $sngline
+echo "Testing and validating services:"
+if [[ ${answers[db_type]} == "mysql" ]]; then
+    export MYSQL_PWD=$MYSQL_PASSWORD
+    if mysql -h mysql -u root -e "SELECT user FROM mysql.user WHERE user='$DB_USER'" >/dev/null 2>&1; then
+        echo "  * MySQL connection ok"
+    else
+        echo "  * Cannot connect to MySQL"
+    fi
+fi
+if [[ $answers[db_type] == "mongo" ]]; then
+    if nc -z mongo "$MONGO_PORT"; then
+        echo "  * Mongo Port open"
+        mongosh mongo:$MONGO_PORT --quiet --eval "db.runCommand({ ping: 1 })" > /dev/null && \
+        echo "    * MongoDB ready."
+    else
+        echo "  * MongoDB port not open, cannot connect."
+    fi
+fi
+if [[ ${answers[lang]} == "php" ]]; then
+    PHP_VER=$(php -v | awk 'NR==1{print $2}')
+    echo "  * PHP: $PHP_VER"
+    PHP_INI=$(php --ini | awk -F': *' '/Loaded Configuration File/{print $2}')
+    echo "    * Loaded INI: $PHP_INI"
+    setupWP answers
+fi
+
+
+
+
+
+
+
+echo "Press any key to quit..."
+read -s -n 1 key
