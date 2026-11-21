@@ -1,0 +1,5 @@
+# VS Code extensions installed on container start
+esbenp.prettier-vscode
+eamodio.gitlens
+dbaeumer.vscode-eslint
+Continue.continue
