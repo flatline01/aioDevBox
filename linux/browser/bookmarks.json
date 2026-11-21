@@ -1,5 +1,7 @@
 {
   "homepage": "https://github.com/flatline01/aioDevBox",
+  "chromeExtensions": ["fmkadmapgofadopljbjfkapdkoienihi"],
+  "firefoxExtensions": [{ "id": "@react-devtools", "slug": "react-devtools" }],
   "bookmarks": [
     { "name": "Open WebUI",     "url": "http://open-webui:8080" },
     { "name": "My Site",     "url": "https://mysite.local" },
