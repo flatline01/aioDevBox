@@ -37,11 +37,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         dbus-x11 x11-xserver-utils xfonts-base \
         mesa-utils libgl1-mesa-dri libglx-mesa0 vulkan-tools \
         libglvnd0 libgl1 libglx0 libegl1 libgles2 \
-        git gh vim nano htop unzip zip build-essential jq dnsmasq \
-        supervisor \
+        git gh vim nano htop unzip zip build-essential jq lolcat jp2a dnsmasq \
+        supervisor netcat-openbsd \
     && rm -rf /var/lib/apt/lists/*
 
-RUN git config --global init.defaultBranch main
+#add mongo cli tools
+RUN curl -fsSL https://pgp.mongodb.com/server-8.0.asc | \
+    sudo gpg -o /usr/share/keyrings/mongodb-server-8.0.gpg --dearmor 
+RUN echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] \
+    https://repo.mongodb.com/apt/ubuntu jammy/mongodb-enterprise/8.0 multiverse" | \
+    sudo tee /etc/apt/sources.list.d/mongodb-enterprise-8.0.list
+RUN sudo apt update
+RUN sudo apt install -y mongodb-atlas
 
 # Sanity check: fail the build loudly here (not three layers later) if the
 # tigervnc package layout ever changes and these binaries move.
@@ -215,13 +222,17 @@ RUN curl -fsSL https://claude.ai/install.sh | bash
 # ------------------------------------------------------------------
 # Bruno api tool - https://www.usebruno.com/downloads
 # ------------------------------------------------------------------
-RUN sudo mkdir -p /etc/apt/keyrings
-RUN sudo apt update && sudo apt install gpg curl
-RUN sudo gpg --list-keys
-RUN curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FA6017ECABE0266" | gpg --dearmor | sudo tee /etc/apt/keyrings/bruno.gpg > /dev/null
-RUN sudo chmod 644 /etc/apt/keyrings/bruno.gpg
-RUN echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/bruno.gpg] http://debian.usebruno.com/ bruno stable" | sudo tee /etc/apt/sources.list.d/bruno.list
-RUN sudo apt update && sudo apt install bruno
+RUN apt-get update && apt-get install -y --no-install-recommends gnupg ca-certificates wget \
+    && export GNUPGHOME="$(mktemp -d)" \
+    && mkdir -p /etc/apt/keyrings \
+    && wget -qO- "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FA6017ECABE0266" \
+        | gpg --dearmor -o /etc/apt/keyrings/bruno.gpg \
+    && rm -rf "$GNUPGHOME" \
+    && echo "deb [signed-by=/etc/apt/keyrings/bruno.gpg] http://debian.usebruno.com/ bruno stable" \
+        > /etc/apt/sources.list.d/bruno.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends bruno \
+    && rm -rf /var/lib/apt/lists/*
 
 # ------------------------------------------------------------------
 # VNC xstartup — launches the XFCE session inside the VNC display
@@ -255,7 +266,7 @@ RUN sed -i 's/\r$//' /opt/startup.sh /opt/entrypoint.sh /opt/dns-sync.sh \
 
 # add Continue cli https://docs.continue.dev/cli/quickstart
 RUN npm i -g @continuedev/cli
-
+RUN git config --global init.defaultBranch main
 # ------------------------------------------------------------------
 # Final ownership pass. ENV HOME=/home/${DESKTOP_USER} is set globally
 # near the top of this file, which means every RUN step above that

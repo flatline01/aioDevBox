@@ -30,10 +30,11 @@ x-ollama-base: &ollama-base
     - ollama_models:/root/.ollama
   healthcheck:
     test: ["CMD", "ollama", "list"]
-    interval: 10s
-    timeout: 5s
-    retries: 10
-    start_period: 20s
+    interval: 60s        # steady state: one check a minute
+    timeout: 10s
+    retries: 3
+    start_period: 60s
+    start_interval: 5s   # fast checks while starting
   restart: unless-stopped
 
 
@@ -92,6 +93,7 @@ services:
       - ./linux/php/php.ini:/etc/php/8.1/fpm/php.ini
       - ./linux/php/www.conf:/etc/php/8.1/fpm/pool.d/www.conf
       - ./linux/browser/bookmarks.json:/etc/devstack/bookmarks.json:ro
+      - ./linux/vscode/extensions.txt:/etc/devstack/vscode-extensions.txt:ro
       # Persist desktop/app settings across container recreation. Scoped
       # to these specific dirs (not all of /home/${DESKTOP_USER}) so that
       # ~/.vnc/xstartup and other image-managed files always come fresh

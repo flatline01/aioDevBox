@@ -26,7 +26,7 @@ while [[ "\$#" -gt 0 ]]; do
         *) echo "Unknown parameter passed: \$1"; usage ;;
     esac
     shift
-done
+donevim l
 
 # Validate required arguments
 if [ -z "\(SITE_NAME" ] \vert{}\vert{} [ -z "\)SLUG" ]; then

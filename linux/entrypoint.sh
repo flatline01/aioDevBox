@@ -41,12 +41,14 @@ if [ -f "$BM" ]; then
     mkdir -p /etc/opt/chrome/policies/managed /usr/lib/firefox/distribution
 
     jq '(if .homepage then {HomepageLocation:.homepage,HomepageIsNewTabPage:false,ShowHomeButton:true,RestoreOnStartup:4,RestoreOnStartupURLs:[.homepage]} else {} end)
-        + {BookmarkBarEnabled:true,ManagedBookmarks:([{toplevel_name:"Dev"}]+(.bookmarks//[]))}' \
+        + {BookmarkBarEnabled:true,ManagedBookmarks:([{toplevel_name:"Dev"}]+(.bookmarks//[]))}
+        + {ExtensionSettings:((.chromeExtensions//[]) | map({key:., value:{installation_mode:"normal_installed",update_url:"https://clients2.google.com/service/update2/crx"}}) | from_entries)}' \
         "$BM" > /etc/opt/chrome/policies/managed/devstack.json \
         || echo "[entrypoint] WARNING: bad JSON in bookmarks.json (Chrome policy skipped)"
 
     jq '{policies:((if .homepage then {Homepage:{URL:.homepage,StartPage:"homepage"}} else {} end)
-        + {DisplayBookmarksToolbar:"always",Bookmarks:[(.bookmarks//[])[]|{Title:.name,URL:.url,Placement:"toolbar"}]})}' \
+        + {DisplayBookmarksToolbar:"always",Bookmarks:[(.bookmarks//[])[]|{Title:.name,URL:.url,Placement:"toolbar"}]}
+        + {ExtensionSettings:((.firefoxExtensions//[]) | map({key:.id, value:{installation_mode:"normal_installed",install_url:("https://addons.mozilla.org/firefox/downloads/latest/"+.slug+"/latest.xpi")}}) | from_entries)})}' \
         "$BM" > /usr/lib/firefox/distribution/policies.json \
         || echo "[entrypoint] WARNING: bad JSON in bookmarks.json (Firefox policy skipped)"
 fi
@@ -77,12 +79,24 @@ models:
 YAML
 chown -R "${DESKTOP_USER}:${DESKTOP_USER}" "${CONT_DIR}"
 
+# ------------------------------------------------------------------
+# VS Code extensions: install anything listed in extensions.txt that
+# isn't installed yet (once per volume, then it's a no-op). Runs in the
+# background so boot isn't delayed; needs internet.
+# ------------------------------------------------------------------
+EXT_LIST=/etc/devstack/vscode-extensions.txt
 (
-    if ! su - "${DESKTOP_USER}" -c "code --list-extensions 2>/dev/null" | grep -qi '^continue\.continue$'; then
-        su - "${DESKTOP_USER}" -c "code --install-extension Continue.continue" \
-            || echo "[entrypoint] WARNING: could not install the Continue extension (offline?)"
-    fi
-) > /var/log/devstack/continue-install.log 2>&1 &
+    [ -f "$EXT_LIST" ] || exit 0
+    installed="$(su - "${DESKTOP_USER}" -c "code --list-extensions" 2>/dev/null | tr 'A-Z' 'a-z')"
+    sed 's/\r$//' "$EXT_LIST" | grep -v '^[[:space:]]*#' | while read -r ext; do
+        [ -z "$ext" ] && continue
+        case "$ext" in *[!A-Za-z0-9._-]*) echo "skipping invalid id: $ext"; continue ;; esac
+        if echo "$installed" | grep -qixF "$ext"; then echo "have $ext"; continue; fi
+        echo "installing $ext"
+        su - "${DESKTOP_USER}" -c "code --install-extension $ext" </dev/null \
+            || echo "WARNING: failed to install $ext"
+    done
+) > /var/log/devstack/vscode-extensions.log 2>&1 &
 
 # ------------------------------------------------------------------
 # GitHub CLI auth (re-applied every boot, in case GH_TOKEN was
@@ -113,6 +127,7 @@ fi
 # not just container restarts).
 # ------------------------------------------------------------------
 if [ ! -f "${MARKER}" ]; then
+    source /var/scripts/bash-ui-master/src/bui-setup.sh
     echo "[entrypoint] First boot — running /opt/startup.sh"
     bash /opt/startup.sh
     touch "${MARKER}"

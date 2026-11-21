@@ -57,12 +57,14 @@ Currently installed:
 Open WebUI and command line local LLM usage have been enabled. This uses Qwen open weight models by default. Usage and set up will 
 depend on the local machine's hardware setup. See [LLM readme](llm.md) for details.
 
-Claude CLI is also installed, but will require a subscription.
+Claude CLI is also installed, but will require a sign on and subscription.
 
 ### Continue CLI
 ![Cli](/static/continuecli.png)
 
 Continue CLI has been installed and connected to the Local.
+
+https://docs.continue.dev/
 
 ## Quick start
 

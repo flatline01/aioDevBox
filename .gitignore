@@ -13,3 +13,4 @@ sites/*
 nginx/ssl/*
 linux/persist/Desktop/*
 nginx/conf.d/*
+linux/scripts/sitelauncher/.inquirer/node_modules/
