@@ -75,4 +75,4 @@ llm() {
     | curl -sN "${LLM_BASE_URL:-http://ollama:11434}/api/generate" -d @- \
     | jq --unbuffered -rj '.response // empty'
   echo
-}D
+}
