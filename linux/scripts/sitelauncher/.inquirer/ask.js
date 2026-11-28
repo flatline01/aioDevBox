@@ -12,7 +12,7 @@ const p = new Table({
   ]
 });
 
-const sites = JSON.parse(await readFile('/sites.json', 'utf8'));
+const sites = JSON.parse(await readFile('/var/settings/sites.json', 'utf8'));
 
 const ctx = { output: process.stderr };   // keep stdout clean for the JSON
 const a = {};
@@ -77,10 +77,19 @@ if(a.framework === "wordpress"){
   a.wpmu = await select({
     message: 'Single or Multi Site:',
     choices: [
-      { name: 'Single Site', value: 'single' },
-      { name: 'MultiSite',   value: 'multi' },
+      { name: 'Single Site', value: 'singlesite' },
+      { name: 'MultiSite',   value: 'multisite' },
     ],
   }, ctx);
+  if(a.wpmu === "multisite"){
+    a.wpmu = await select({
+      message: 'Subdomain network or path?:',
+      choices: [
+        { name: 'Subdomain', value: 'subdomain' },
+        { name: 'Path',   value: 'path' },
+      ],
+    }, ctx);
+  }
 
   a.db_name = (await input({
     message: 'Database Name:',
