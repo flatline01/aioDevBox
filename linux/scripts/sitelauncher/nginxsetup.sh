@@ -8,7 +8,7 @@ FILE="/var/settings/sites.json"
 #then creates new confs, provisions ssls and sets up intital
 #upstreams.
 
-setupWPNGINX(){
+setupNGINX(){
     local -n cfg="$1"
 
     #slug = a-new-project |  a url safe string

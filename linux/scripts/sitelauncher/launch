@@ -21,16 +21,7 @@ if [ -z "\$SUPER_ADMIN" ]; then
 fi
 echo $sngline
 
-
-
 echo $hshline
-
-
-
-
-
-#answers="$(node "$LIB/ask.js" < /dev/tty )"
-#eval "$(jq -r 'to_entries[] | select(.value|type!="array") | "ANSWER_\(.key)=\(.value|@sh)"' <<<"$answers")"
 
 declare -A answers
 
@@ -67,25 +58,24 @@ if [[ ${answers[lang]} == "php" ]]; then
     PHP_INI=$(php --ini | awk -F': *' '/Loaded Configuration File/{print $2}')
     echo "    * Loaded INI: $PHP_INI"
     if [[ ${answers[framework]} == "wordpress" ]]; then
-        #setupWP answers
-        echo "Setting up NGINX and ssls...."
-        setupWPNGINX answers
-
+        setupWP answers
     fi
     if [[ ${answers[framework]} == "laravel" ]]; then
         setupLaravel answers
     fi
 fi
-
+echo $sngline
+echo "Setting up NGINX and ssls...."
+setupNGINX answers
+echo " * NGINX done"
 echo $hshline
 echo $dblline
-
+echo ""
 echo "Setup complete!"
 echo "Site is now live at https://${answers[tld]}."
 if [[ ${answers[framework]} == "wordpress" ]]; then
     echo "  * Login at https://${answers[tld]}/wp-admin"
 fi
-
 
 
 echo "Press any key to quit..."
