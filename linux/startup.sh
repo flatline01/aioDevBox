@@ -22,7 +22,7 @@ echo "[startup.sh] Running one-time provisioning..."
 # index.html if the directory has no index.html or index.php yet, so
 # a freshly-added site isn't just a 404/empty-listing.
 # ------------------------------------------------------------------
-SITES_JSON="/sites.json"
+SITES_JSON="/var/settings/sites.json"
 
 if [ -f "$SITES_JSON" ]; then
     echo "[startup.sh] Provisioning site folders from sites.json..."

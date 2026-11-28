@@ -4,6 +4,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIB="$DIR/.inquirer"
 source $DIR/bundle.sh
 source $DIR/wpsetup.sh
+source $DIR/nginxsetup.sh
 source $DIR/decorators.sh
 
 ##check if running interactive
@@ -14,18 +15,13 @@ echo "Testing and validating enviroment:"
 echo " - OS: '$(detect_os)'"
 echo " - NPM $(npm -v)"
 echo " - Node $(node -v)"
+if [ -z "\$SUPER_ADMIN" ]; then
+    echo "Error: The 'SUPER_ADMIN' environment variable is not defined." >&2
+    exit 1
+fi
 echo $sngline
 
-
-
 echo $hshline
-
-
-
-
-
-#answers="$(node "$LIB/ask.js" < /dev/tty )"
-#eval "$(jq -r 'to_entries[] | select(.value|type!="array") | "ANSWER_\(.key)=\(.value|@sh)"' <<<"$answers")"
 
 declare -A answers
 
@@ -61,13 +57,25 @@ if [[ ${answers[lang]} == "php" ]]; then
     echo "  * PHP: $PHP_VER"
     PHP_INI=$(php --ini | awk -F': *' '/Loaded Configuration File/{print $2}')
     echo "    * Loaded INI: $PHP_INI"
-    setupWP answers
+    if [[ ${answers[framework]} == "wordpress" ]]; then
+        setupWP answers
+    fi
+    if [[ ${answers[framework]} == "laravel" ]]; then
+        setupLaravel answers
+    fi
 fi
-
-
-
-
-
+echo $sngline
+echo "Setting up NGINX and ssls...."
+setupNGINX answers
+echo " * NGINX done"
+echo $hshline
+echo $dblline
+echo ""
+echo "Setup complete!"
+echo "Site is now live at https://${answers[tld]}."
+if [[ ${answers[framework]} == "wordpress" ]]; then
+    echo "  * Login at https://${answers[tld]}/wp-admin"
+fi
 
 
 echo "Press any key to quit..."

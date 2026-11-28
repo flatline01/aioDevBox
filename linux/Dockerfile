@@ -38,7 +38,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         mesa-utils libgl1-mesa-dri libglx-mesa0 vulkan-tools \
         libglvnd0 libgl1 libglx0 libegl1 libgles2 \
         git gh vim nano htop unzip zip build-essential jq lolcat jp2a dnsmasq \
-        supervisor netcat-openbsd \
+        supervisor netcat-openbsd moreutils \
     && rm -rf /var/lib/apt/lists/*
 
 #add mongo cli tools
@@ -135,8 +135,8 @@ RUN groupadd -g ${DESKTOP_GID} ${DESKTOP_USER} \
     && useradd -m -u ${DESKTOP_UID} -g ${DESKTOP_GID} -s /bin/bash ${DESKTOP_USER} \
     && usermod -aG sudo ${DESKTOP_USER} \
     && echo "${DESKTOP_USER} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/${DESKTOP_USER} \
-    && mkdir -p /var/log/devstack /data /var/www \
-    && chown -R ${DESKTOP_USER}:${DESKTOP_USER} /var/log/devstack /data /var/www
+    && mkdir -p /var/log/devstack /data /var/www /var/settings \
+    && chown -R ${DESKTOP_USER}:${DESKTOP_USER} /var/log/devstack /data /var/www /var/settings
 
 # ------------------------------------------------------------------
 # PHP 8 (FPM + CLI) + Composer

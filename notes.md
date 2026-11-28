@@ -12,3 +12,7 @@ https://github.com/SBoudrias/Inquirer.js/tree/main/packages/prompts
 https://askubuntu.com/questions/1705/how-can-i-create-a-select-menu-in-a-shell-script
 https://linux.die.net/man/1/whiptail
 https://www.asciiart.eu/ascii-borders/maker
+https://github.com/timo-reymann/bash-tui-toolkit
+
+AI stuff
+https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server
